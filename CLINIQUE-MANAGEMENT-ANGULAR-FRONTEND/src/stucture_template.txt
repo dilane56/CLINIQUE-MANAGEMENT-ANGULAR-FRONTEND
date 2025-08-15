@@ -1,0 +1,10 @@
+src/app/
+├── core/                    # Services et fonctionnalités essentielles
+│   ├── guards/             # Protection des routes
+│   └── services/           # Services partagés
+├── shared/                 # Composants réutilisables
+│   ├── components/         # Composants UI partagés
+│   └── directives/         # Directives personnalisées
+└── features/               # Modules fonctionnels
+    ├── auth/               # Authentification
+    └── dashboard/          # Dashboards par rôle

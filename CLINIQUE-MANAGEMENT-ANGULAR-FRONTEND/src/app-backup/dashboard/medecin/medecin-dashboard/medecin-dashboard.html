@@ -1,0 +1,201 @@
+<app-dashboard-layout title="Tableau de Bord Médecin">
+  <div class="space-y-6">
+    <!-- Message de bienvenue -->
+    <div class="bg-gradient-to-r from-green-600 to-green-700 text-white rounded-lg shadow">
+      <div class="p-6">
+        <h2 class="text-2xl font-bold mb-2">
+          Bienvenue, {{ user?.prenom }} {{ user?.nom }} !
+        </h2>
+        <p class="text-green-100">
+          {{ user?.specialite ? 'Spécialité: ' + user.specialite + ' • ' : '' }}
+          Vous avez {{ stats.rdvAujourdhui }} rendez-vous aujourd'hui et {{ stats.prescriptionsEnAttente }} prescriptions en attente.
+        </p>
+      </div>
+    </div>
+
+    <!-- Statistiques du médecin -->
+    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">RDV Aujourd'hui</p>
+            <p class="text-2xl font-bold">{{ stats.rdvAujourdhui }}</p>
+            <p class="text-xs text-gray-500">
+              {{ rdvAujourdhui.filter(rdv => rdv.statut === 'urgent').length }} urgences
+            </p>
+          </div>
+          <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Mes Patients</p>
+            <p class="text-2xl font-bold">{{ stats.patientsTotal }}</p>
+            <p class="text-xs text-gray-500">Patients enregistrés</p>
+          </div>
+          <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">RDV Cette Semaine</p>
+            <p class="text-2xl font-bold">{{ stats.rdvSemaine }}</p>
+            <p class="text-xs text-gray-500">Cette semaine</p>
+          </div>
+          <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-gray-600">Prescriptions</p>
+            <p class="text-2xl font-bold">{{ stats.prescriptionsEnAttente }}</p>
+            <p class="text-xs text-gray-500">En attente de signature</p>
+          </div>
+          <svg class="h-4 w-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid gap-6 md:grid-cols-2">
+      <!-- Rendez-vous du jour -->
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <h3 class="text-lg font-semibold">Rendez-vous Aujourd'hui</h3>
+          </div>
+          <p class="text-sm text-gray-600 mt-1">
+            {{ today | date:'EEEE d MMMM yyyy':'':'fr-FR' }}
+          </p>
+        </div>
+        <div class="p-6">
+          <div class="space-y-3">
+            <div *ngIf="rdvAujourdhui.length === 0" class="text-center py-4 text-gray-500">
+              Aucun rendez-vous aujourd'hui
+            </div>
+            <div *ngFor="let rdv of rdvAujourdhui" class="flex items-center justify-between p-3 border rounded-lg">
+              <div class="flex items-center gap-3">
+                <div class="text-sm font-medium text-blue-600">{{ rdv.heure }}</div>
+                <div>
+                  <p class="font-medium">{{ rdv.patient }}</p>
+                  <p class="text-sm text-gray-500">{{ rdv.type }}</p>
+                </div>
+              </div>
+              <span [class]="getBadgeClass(rdv.statut)">
+                    {{ getStatusText(rdv.statut) }}
+                  </span>
+            </div>
+          </div>
+          <button
+            class="w-full mt-4 bg-transparent border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50"
+            (click)="router.navigate(['/medecin/planning'])"
+          >
+            Voir tous les RDV
+          </button>
+        </div>
+      </div>
+
+      <!-- Patients récents -->
+      <div class="bg-white rounded-lg shadow">
+        <div class="p-6 border-b">
+          <div class="flex items-center gap-2">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+            </svg>
+            <h3 class="text-lg font-semibold">Patients Récents</h3>
+          </div>
+          <p class="text-sm text-gray-600 mt-1">Dernières consultations</p>
+        </div>
+        <div class="p-6">
+          <div class="space-y-3">
+            <div *ngIf="patientsRecents.length === 0" class="text-center py-4 text-gray-500">
+              Aucun patient récent
+            </div>
+            <div *ngFor="let patient of patientsRecents" class="flex items-center justify-between p-3 border rounded-lg">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                  <svg class="h-5 w-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <p class="font-medium">{{ patient.nom }}</p>
+                  <p class="text-sm text-gray-500">
+                    {{ patient.age !== 'N/A' ? patient.age + ' ans' : 'Âge non renseigné' }} • {{ patient.derniereVisite }}
+                  </p>
+                </div>
+              </div>
+              <span [class]="patient.statut === 'Avec allergies' ? 'bg-red-100 text-red-800' : 'bg-gray-100 text-gray-800'" class="text-xs px-2 py-1 rounded">
+                    {{ patient.statut }}
+                  </span>
+            </div>
+          </div>
+          <button class="w-full mt-4 bg-transparent border border-gray-300 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-50">
+            Voir tous les patients
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="bg-white rounded-lg shadow">
+      <div class="p-6 border-b">
+        <h3 class="text-lg font-semibold">Actions Rapides</h3>
+        <p class="text-sm text-gray-600 mt-1">Accès rapide à vos outils médicaux</p>
+      </div>
+      <div class="p-6">
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <button class="h-20 flex-col gap-2 bg-transparent border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center justify-center">
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+            </svg>
+            <span class="text-sm">Rédiger Prescription</span>
+          </button>
+          <button
+            class="h-20 flex-col gap-2 bg-transparent border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center justify-center"
+            (click)="router.navigate(['/medecin/patients'])"
+          >
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z"></path>
+            </svg>
+            <span class="text-sm">Mes Patients</span>
+          </button>
+          <button
+            class="h-20 flex-col gap-2 bg-transparent border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center justify-center"
+            (click)="router.navigate(['/medecin/planning'])"
+          >
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span class="text-sm">Mon Planning</span>
+          </button>
+          <button
+            class="h-20 flex-col gap-2 bg-transparent border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 flex items-center justify-center"
+            (click)="router.navigate(['/medecin/factures'])"
+          >
+            <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+            <span class="text-sm">Mes Factures</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-dashboard-layout>

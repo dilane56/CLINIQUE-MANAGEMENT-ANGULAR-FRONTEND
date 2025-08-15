@@ -1,0 +1,139 @@
+<app-dashboard-layout title="Tableau de Bord Administrateur">
+  <div class="min-h-screen bg-gray-50">
+    <!-- Loading Spinner -->
+    <div *ngIf="isLoading" class="min-h-screen flex items-center justify-center">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+    </div>
+
+    <!-- Dashboard Content -->
+    <div *ngIf="!isLoading && user && user.role === 'ADMIN'" class="p-6 space-y-6">
+      <!-- Header -->
+      <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Tableau de Bord Administrateur</h1>
+        <p class="text-gray-600 mt-2">Gestion complète de la clinique</p>
+      </div>
+
+      <!-- Message de bienvenue -->
+      <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white rounded-lg shadow-lg p-6">
+        <h2 class="text-2xl font-bold mb-2">
+          Bienvenue, {{ user.prenom }} {{ user.nom }} !
+        </h2>
+        <p class="text-blue-100">
+          Vous êtes connecté en tant qu'administrateur. Vous avez accès à toutes les fonctionnalités de gestion de
+          la clinique.
+        </p>
+      </div>
+
+      <!-- Statistiques rapides -->
+      <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <!-- Total Patients -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-600">Total Patients</h3>
+            <lucide-users class="h-4 w-4 text-gray-400" />
+          </div>
+          <div class="text-2xl font-bold text-gray-900">
+            <span *ngIf="totalPatients === null" class="animate-pulse text-gray-400">...</span>
+            <span *ngIf="totalPatients !== null">{{ totalPatients }}</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">+12% ce mois</p>
+        </div>
+
+        <!-- RDV Aujourd'hui -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-600">RDV Aujourd'hui</h3>
+            <lucide-calendar class="h-4 w-4 text-gray-400" />
+          </div>
+          <div class="text-2xl font-bold text-gray-900">45</div>
+          <p class="text-xs text-gray-500 mt-1">23 confirmés</p>
+        </div>
+
+        <!-- Revenus Mensuel -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-600">Revenus Mensuel</h3>
+            <lucide-dollar-sign class="h-4 w-4 text-gray-400" />
+          </div>
+          <div class="text-2xl font-bold text-gray-900">125k €</div>
+          <p class="text-xs text-gray-500 mt-1">+8% vs mois dernier</p>
+        </div>
+
+        <!-- Total Personnels -->
+        <div class="bg-white rounded-lg shadow-md p-6 hover:shadow-lg transition-shadow duration-300">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-medium text-gray-600">Total Personnels</h3>
+            <lucide-activity class="h-4 w-4 text-gray-400" />
+          </div>
+          <div class="text-2xl font-bold text-gray-900">
+            <span *ngIf="personnelStats === null" class="animate-pulse text-gray-400">...</span>
+            <span *ngIf="personnelStats !== null">{{ personnelStats.total }}</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">
+            <span *ngIf="personnelStats === null" class="animate-pulse text-gray-400">Chargement...</span>
+            <span *ngIf="personnelStats !== null">
+              {{ personnelStats.medecins }} médecin(s), {{ personnelStats.secretaires }} secrétaire(s), {{ personnelStats.admins }} admin(s)
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Actions rapides -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold text-gray-900">Actions Rapides</h3>
+          <p class="text-sm text-gray-600">Accès rapide aux fonctionnalités principales</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <button
+            class="h-20 flex flex-col items-center justify-center gap-2 bg-transparent border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
+            (click)="navigateTo('/admin/personnel')"
+          >
+            <lucide-user-cog class="h-6 w-6 text-blue-600" />
+            <span class="text-sm font-medium text-gray-800">Gérer le Personnel</span>
+          </button>
+          
+          <button
+            class="h-20 flex flex-col items-center justify-center gap-2 bg-transparent border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
+            (click)="navigateTo('/admin/reports')"
+          >
+            <lucide-bar-chart-3 class="h-6 w-6 text-blue-600" />
+            <span class="text-sm font-medium text-gray-800">Voir les Rapports</span>
+          </button>
+          
+          <button
+            class="h-20 flex flex-col items-center justify-center gap-2 bg-transparent border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 transition-all duration-200"
+            (click)="navigateTo('/admin/settings')"
+          >
+            <lucide-settings class="h-6 w-6 text-blue-600" />
+            <span class="text-sm font-medium text-gray-800">Paramètres Système</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Informations système -->
+      <div class="bg-white rounded-lg shadow-md p-6">
+        <div class="mb-4">
+          <h3 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+            <lucide-activity class="h-5 w-5 text-green-500" />
+            État du Système
+          </h3>
+        </div>
+        <div class="space-y-3">
+          <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md">
+            <span class="text-sm text-gray-700">Serveur</span>
+            <span class="text-sm text-green-600 font-medium">En ligne</span>
+          </div>
+          <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md">
+            <span class="text-sm text-gray-700">Base de données</span>
+            <span class="text-sm text-green-600 font-medium">Connectée</span>
+          </div>
+          <div class="flex justify-between items-center p-3 bg-gray-50 rounded-md">
+            <span class="text-sm text-gray-700">Dernière sauvegarde</span>
+            <span class="text-sm text-gray-600">Il y a 2 heures</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</app-dashboard-layout>
